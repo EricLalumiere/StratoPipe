@@ -4,7 +4,7 @@ A proof of concept for an animation and virtual production pipeline: projects, v
 
 ![Architecture diagram](Architecture_Diagram.png)
 
-The full design is in [StratoPipe_DesignDocument.pdf](StratoPipe_DesignDocument.pdf). This repository implements part of it; see [Status](#status).
+For the goals, architecture and roadmap, read the [design summary](DESIGN.md). This repository implements part of it; see [Status](#status).
 
 ## Stack
 
@@ -80,6 +80,7 @@ See [testing_instructions.md](testing_instructions.md) for manual checks.
 
 **Next**
 
-1. Generate real thumbnails on upload and push their status over the WebSocket.
-2. Connect the asset and project screens to the API.
-3. Add OpenUSD assets, cloud storage and render farm integration.
+1. Fix the proxy redirect loop.
+2. Connect the asset screen to the API, then projects and comments.
+3. Add project members, and restrict comments by project.
+4. Generate real thumbnails on upload, then rendering, task tracking and AI.
