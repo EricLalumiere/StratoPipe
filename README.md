@@ -1,6 +1,8 @@
 # StratoPipe
 
-A proof of concept for managing motion capture data on its way into virtual production and robotics, with a Django backend and a Next.js frontend. Projects, versioned assets, review statuses and comments work today through the API. Motion clips, quality checks, dataset export and robot retargeting are [planned](DESIGN.md).
+A production pipeline for film and robotics, with motion capture as its first specialty. It is a proof of concept with a Django backend and a Next.js frontend.
+
+Projects, versioned assets, review statuses and comments work today through the API. Capture sessions, motion clips, quality checks, dataset export and robot retargeting are [planned](DESIGN.md).
 
 ![Architecture diagram](Architecture_Diagram.png)
 
@@ -82,7 +84,8 @@ See [testing_instructions.md](testing_instructions.md) for manual checks.
 
 1. Fix the proxy redirect loop.
 2. Connect the asset screen to the API.
-3. Add motion clips: upload one and play it in the browser.
+3. Add capture sessions and motion clips, with playback in the browser.
 4. Add automatic quality checks: jitter, foot sliding and missing data.
 5. Add dataset export, then retargeting to a robot model.
-6. Add project members, and restrict comments by project.
+6. Connect the film screens for scenes, sequences and shots.
+7. Add project members, and restrict comments by project.

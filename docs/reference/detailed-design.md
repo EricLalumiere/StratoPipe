@@ -21,10 +21,15 @@ This replaces the [original 44-page design from March 2025](original-design-2025
 ## 1. Phases
 
 1. **Foundation:** accounts, projects, assets and comments, working from the screen to the database.
-2. **Motion capture:** motion clips, browser playback and automatic quality checks.
-3. **Robotics:** dataset export, then retargeting to a humanoid robot model.
+2. **Motion data:** capture sessions, motion clips, browser playback and automatic quality checks.
+3. **Robotics delivery:** dataset export, then retargeting to a humanoid robot model.
+4. **Film delivery:** scenes, sequences, shots and tasks.
 
-Each phase starts once the one before it works end to end. Task tracking, geometry rendering and AI image tagging are out of scope for now; their models and placeholder jobs remain in the code.
+Each phase starts once the one before it works end to end.
+
+The core stays general. Projects, versions, reviews and comments must never depend on motion data, so a film team can use StratoPipe without it. Anything specific to one kind of asset belongs to that asset type.
+
+Geometry rendering and AI image tagging are out of scope for now; their placeholder jobs remain in the code.
 
 ## 2. Requirements and state
 
@@ -46,10 +51,12 @@ Each phase starts once the one before it works end to end. Task tracking, geomet
 | | Browse by category | Not started |
 | Comments | Comment on an asset | API |
 | | Push new comments to other viewers | Not started: the channel exists, but comments do not use it |
+| Capture sessions | Record performer, system, settings and permissions | Planned |
 | Motion clips | Upload a motion file and play the skeleton | Planned |
 | Quality checks | Flag jitter, foot sliding and missing data | Planned |
 | Dataset export | Package approved takes with their history | Planned |
 | Retargeting | Map a take onto a humanoid robot model | Planned |
+| Film structure | Organize assets by scene, sequence and shot | Screens with sample data, no data model |
 | Tasks | Create, assign, set status and due date | Data model only |
 | Rendering | Render geometry on upload | Simulated, not triggered by upload |
 | | Generate thumbnails | Simulated, not triggered by upload |
@@ -207,8 +214,8 @@ Nothing is deployed. A first deployment would need:
 
 | March 2025 design | Now |
 |---|---|
-| General virtual production platform | Focus on motion capture data for production and robotics |
-| Seven areas built together | Foundation, then motion capture, then robotics |
+| General virtual production platform | General core for film and robotics, with motion capture as the first specialty |
+| Seven areas built together | Foundation, motion data, robotics delivery, then film delivery |
 | Single file per asset | Numbered versions with review status |
 | React app with a few components | Next.js with a screen per production area |
 | Notifications sent to each user | One shared channel; per-project groups planned |
@@ -219,6 +226,20 @@ Nothing is deployed. A first deployment would need:
 ## 13. Motion capture and robotics plan
 
 Nothing in this section is built yet.
+
+### Capture sessions
+
+A session describes one recording event. Every take links back to its session.
+
+| Field | Why it matters |
+|---|---|
+| Date, place and operator | Trace a problem to the day it happened |
+| Source | Optical, inertial, video or robot teleoperation |
+| System and settings | Hardware, software, frame rate and calibration |
+| Performer reference | A code rather than a name, to protect privacy |
+| Permission and license | Shows what the data may be used for |
+
+The first version imports files after a session. Live streaming from capture hardware is not planned yet.
 
 ### Motion clips
 
