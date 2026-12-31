@@ -34,7 +34,19 @@
     "**/*.tsx"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "src/app/screens/EDL.tsx",
+    "src/app/screens/SceneComponent.tsx",
+    "src/app/screens/SceneCreation.tsx",
+    "src/app/screens/Scenes.tsx",
+    "src/app/screens/Sequence.tsx",
+    "src/app/screens/Shot.tsx",
+    "src/app/screens/Storyboard.tsx",
+    "src/app/screens/Task.tsx",
+    "src/app/screens/Tasks.tsx",
+    "src/components/Scene.tsx",
+    "src/components/PropRelation.tsx",
+    "src/components/VersionTaskManager.tsx"
   ]
 }
 

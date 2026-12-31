@@ -220,9 +220,8 @@ export default function ConceptArts() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Concept Arts"
-          pageDescription="Manage visual concept art and design assets."
+          title="Concept Arts"
+          description="Manage visual concept art and design assets."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

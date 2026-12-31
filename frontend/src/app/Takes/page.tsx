@@ -188,9 +188,8 @@ export default function Takes() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Takes"
-          pageDescription="Manage and track all takes for your project."
+          title="Takes"
+          description="Manage and track all takes for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

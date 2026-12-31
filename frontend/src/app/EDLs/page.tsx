@@ -170,9 +170,8 @@ export default function EDLs() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="EDLs"
-          pageDescription="Manage Edit Decision Lists for your project."
+          title="EDLs"
+          description="Manage Edit Decision Lists for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

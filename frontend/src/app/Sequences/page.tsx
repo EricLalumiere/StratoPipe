@@ -169,9 +169,8 @@ export default function Sequences() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Sequences"
-          pageDescription="Manage and track all sequences for your project."
+          title="Sequences"
+          description="Manage and track all sequences for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

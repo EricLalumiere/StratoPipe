@@ -182,9 +182,8 @@ export default function Tasks() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Tasks"
-          pageDescription="Manage and track all project tasks."
+          title="Tasks"
+          description="Manage and track all project tasks."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

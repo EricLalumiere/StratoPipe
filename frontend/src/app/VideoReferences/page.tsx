@@ -174,9 +174,8 @@ export default function VideoReferences() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Video References"
-          pageDescription="Manage video reference materials for your project."
+          title="Video References"
+          description="Manage video reference materials for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

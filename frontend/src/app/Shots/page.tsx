@@ -190,9 +190,8 @@ export default function Shots() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Shots"
-          pageDescription="Manage and track all shots for your project."
+          title="Shots"
+          description="Manage and track all shots for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">
