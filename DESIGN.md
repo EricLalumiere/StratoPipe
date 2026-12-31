@@ -48,7 +48,7 @@ flowchart TD
 
 ## Status and next steps
 
-The core API works and its 11 automated tests pass. The screens exist but still show sample data, and nothing is deployed yet.
+The core API works and its 14 automated tests pass. The screens exist but still show sample data, and nothing is deployed yet.
 
 1. Fix the redirect loop between the frontend and the API.
 2. Connect the asset screen to real data, then projects and comments.

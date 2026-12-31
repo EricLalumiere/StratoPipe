@@ -174,12 +174,13 @@ Next.js 15 with React 18, TypeScript and Tailwind. Routes live in `frontend/src/
 
 - Django password hashing and validation rules, session login, CSRF protection
 - Projects and assets visible only to their owner
+- Comments editable and deletable only by their author or an admin
 - Secret key and debug mode read from the environment, with debug off by default
 - WebSocket connections checked for login and origin
 
 **To fix before any deployment**
 
-- Any logged-in user can read, edit or delete any comment. Limit reading to the project and editing to the author.
+- Any logged-in user can read every comment, and comment on any asset. Limit both to the project once projects have members.
 - Registration does not apply Django's full password rules, only a minimum of 8 characters.
 - Uploads have no file type or size limits.
 - Login has no rate limit.
@@ -188,7 +189,7 @@ Next.js 15 with React 18, TypeScript and Tailwind. Routes live in `frontend/src/
 
 Setup is in the [README](../../README.md). In development, StratoPipe uses SQLite and local files. Redis is optional.
 
-`python manage.py test` runs 11 tests covering registration, login, project ownership, assets, comments and the WebSocket. Uploads, versions and the frontend have no automated tests yet.
+`python manage.py test` runs 14 tests covering registration, login, project ownership, assets, comment permissions and the WebSocket. Uploads, versions and the frontend have no automated tests yet.
 
 Nothing is deployed. A first deployment would need:
 

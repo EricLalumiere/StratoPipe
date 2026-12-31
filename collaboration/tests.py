@@ -10,6 +10,7 @@ from assets.models import Asset
 from projects.models import Project
 
 from .consumers import CollaborationConsumer
+from .models import Comment
 
 User = get_user_model()
 
@@ -28,6 +29,41 @@ class CommentAPITests(APITestCase):
         )
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data['author'], user.id)
+
+
+class CommentPermissionTests(APITestCase):
+    """ Only a comment's author or an admin can change it. """
+    def setUp(self):
+        self.author = User.objects.create_user(username='author', password='testpassword123')
+        self.other = User.objects.create_user(username='other', password='testpassword123')
+        self.admin = User.objects.create_superuser(username='admin', password='testpassword123')
+        project = Project.objects.create(name='P', owner=self.author)
+        self.asset = Asset.objects.create(name='A', owner=self.author, project=project)
+        self.comment = Comment.objects.create(
+            asset=self.asset, author=self.author, content='original')
+        self.url = f'/api/collaboration/comments/{self.comment.id}/'
+
+    def test_author_can_edit_and_delete(self):
+        self.client.force_authenticate(user=self.author)
+        self.assertEqual(self.client.patch(self.url, {'content': 'new'}).status_code, 200)
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
+        self.assertFalse(Comment.objects.exists())
+
+    def test_other_user_cannot_edit_or_delete(self):
+        self.client.force_authenticate(user=self.other)
+        full = {'asset': self.asset.id, 'content': 'changed'}
+        self.assertEqual(self.client.patch(self.url, {'content': 'changed'}).status_code, 403)
+        self.assertEqual(self.client.put(self.url, full).status_code, 403)
+        self.assertEqual(self.client.delete(self.url).status_code, 403)
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.content, 'original')
+
+    def test_admin_can_edit_and_delete(self):
+        self.client.force_authenticate(user=self.admin)
+        self.assertEqual(self.client.patch(self.url, {'content': 'moderated'}).status_code, 200)
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.author, self.author)
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
 
 
 class CollaborationConsumerTests(SimpleTestCase):
