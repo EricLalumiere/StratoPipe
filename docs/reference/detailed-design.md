@@ -16,14 +16,15 @@ This replaces the [original 44-page design from March 2025](original-design-2025
 10. [Security](#10-security)
 11. [Running, testing and deploying](#11-running-testing-and-deploying)
 12. [What changed since the original](#12-what-changed-since-the-original)
+13. [Motion capture and robotics plan](#13-motion-capture-and-robotics-plan)
 
 ## 1. Phases
 
-**Core:** accounts, projects, assets and comments, working from the screen to the database.
+1. **Foundation:** accounts, projects, assets and comments, working from the screen to the database.
+2. **Motion capture:** motion clips, browser playback and automatic quality checks.
+3. **Robotics:** dataset export, then retargeting to a humanoid robot model.
 
-**Later:** task tracking, rendering and thumbnails, AI.
-
-A later feature starts only once the core works end to end.
+Each phase starts once the one before it works end to end. Task tracking, geometry rendering and AI image tagging are out of scope for now; their models and placeholder jobs remain in the code.
 
 ## 2. Requirements and state
 
@@ -45,6 +46,10 @@ A later feature starts only once the core works end to end.
 | | Browse by category | Not started |
 | Comments | Comment on an asset | API |
 | | Push new comments to other viewers | Not started: the channel exists, but comments do not use it |
+| Motion clips | Upload a motion file and play the skeleton | Planned |
+| Quality checks | Flag jitter, foot sliding and missing data | Planned |
+| Dataset export | Package approved takes with their history | Planned |
+| Retargeting | Map a take onto a humanoid robot model | Planned |
 | Tasks | Create, assign, set status and due date | Data model only |
 | Rendering | Render geometry on upload | Simulated, not triggered by upload |
 | | Generate thumbnails | Simulated, not triggered by upload |
@@ -146,10 +151,10 @@ To finish the feature:
 
 `assets/tasks.py` defines `render_asset`, `generate_thumbnail` and `process_asset_ai`. Each waits a few seconds and saves placeholder data. Nothing calls them yet.
 
-Planned flow for a real thumbnail:
+Planned flow for the first real job, a motion check:
 
 1. Upload saves the version and queues a job.
-2. The worker sets the asset to `processing`, makes the thumbnail and saves it.
+2. The worker sets the asset to `processing`, runs the checks and saves a report.
 3. The worker sets `completed` or `failed` and sends a live update.
 
 **Error handling, when jobs are real**
@@ -158,7 +163,7 @@ Planned flow for a real thumbnail:
 - Do not retry an unsupported file. Tell the user straight away.
 - Log every failure with the asset id.
 
-Rendering geometry needs an open-source renderer, not yet chosen. Uploaded geometry is untrusted, so renders must run in a sandbox.
+Uploaded files are untrusted. The motion parser needs size limits and must reject malformed files.
 
 ## 9. Frontend
 
@@ -202,10 +207,58 @@ Nothing is deployed. A first deployment would need:
 
 | March 2025 design | Now |
 |---|---|
-| Seven areas built together | Core first, the rest later |
+| General virtual production platform | Focus on motion capture data for production and robotics |
+| Seven areas built together | Foundation, then motion capture, then robotics |
 | Single file per asset | Numbered versions with review status |
 | React app with a few components | Next.js with a screen per production area |
 | Notifications sent to each user | One shared channel; per-project groups planned |
 | Sample code in the document | Code lives in the repository only |
 | Kubernetes, ELK, Prometheus, Grafana, load testing | Out of scope for the proof of concept |
 | Formal error escalation workflow | Three retries, then mark as failed |
+
+## 13. Motion capture and robotics plan
+
+Nothing in this section is built yet.
+
+### Motion clips
+
+- Add `motion` to the asset types.
+- Start with BVH, a plain text format that holds both the skeleton and the motion. FBX and C3D can follow.
+- Store the frame rate, frame count, duration and joint list with each version.
+- Play the skeleton in the browser, with a timeline to scrub.
+
+### Quality checks
+
+Each check returns a score and the frame ranges to look at. Results help the reviewer and never approve a take by themselves.
+
+| Check | Looks for |
+|---|---|
+| Jitter | Sudden changes in joint acceleration |
+| Foot sliding | A foot moving while it is in contact with the ground |
+| Missing data | Gaps, or channels frozen for many frames |
+| Joint limits | Rotations a human joint cannot reach |
+
+Thresholds should be settings per project, because a stunt and a walk need different limits.
+
+### Dataset export
+
+- Include only approved versions.
+- Write joint data plus a manifest listing the asset, version, frame rate, skeleton and check results for each clip.
+- Give each export a number and never change it afterwards, so training results can be traced to exact data.
+
+### Retargeting
+
+- Start with one publicly available humanoid model.
+- Map the human skeleton to the robot's joints, scale it, and respect joint limits.
+- Save the result as a new asset linked to its source version.
+- Run the same quality checks on the result.
+
+### Test data
+
+Use only public motion data whose license allows it, and record the license with each clip.
+
+### Open questions
+
+- Which humanoid model to support first
+- Which dataset format to export
+- Whether to use an existing retargeting library or write a simple one
