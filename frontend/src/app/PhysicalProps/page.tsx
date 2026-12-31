@@ -19,7 +19,6 @@ import {
   Hourglass,
   MapPin,
   DollarSign,
-  Weight,
   Ruler
 } from 'lucide-react'
 import Sidebar from '../../components/Sidebar'
@@ -44,9 +43,8 @@ export default function PhysicalProps() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Physical Props"
-          pageDescription="Manage physical props and equipment for your project."
+          title="Physical Props"
+          description="Manage physical props and equipment for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

@@ -15,4 +15,4 @@ class Comment(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.author.name} - {self.asset.name}"
+        return f"{self.author.username} - {self.asset.name}"

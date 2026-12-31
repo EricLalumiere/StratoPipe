@@ -3,23 +3,38 @@ Django settings for stratopipe project.
 """
 from pathlib import Path
 from dotenv import load_dotenv
-import os  # add this import
+import os
+
+from django.core.exceptions import ImproperlyConfigured
+
 load_dotenv(Path(__file__).resolve().parent.parent / '.env')
 
 # Base directory path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Secret key for the project
-SECRET_KEY = "-zow4qev2dlowv@d2olqpx-ar62a&znanzfh214&x*y-!s1v%w"
+# Debug mode: off unless explicitly enabled
+DEBUG = os.getenv('DJANGO_DEBUG', 'false').lower() == 'true'
 
-# Debug mode enabled
-DEBUG = True
+# Secret key: comes from the environment, with a throwaway value for local debugging only
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'Set DJANGO_SECRET_KEY, or DJANGO_DEBUG=true for local development. '
+            'Copying .env.example to .env is the quickest way to start.'
+        )
+    SECRET_KEY = 'insecure-local-development-key-do-not-use-in-production'
 
-# Allowed hosts for the application
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+# Allowed hosts for the application (comma-separated in the environment)
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 # Installed apps for the project
 INSTALLED_APPS = [
+    'daphne',  # must come first so runserver serves ASGI/WebSockets
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -35,6 +50,7 @@ INSTALLED_APPS = [
     # Third-party apps
     'corsheaders',  # Added for handling CORS
     'rest_framework',
+    'channels',
     'versions',
 ]
 
@@ -78,6 +94,23 @@ TEMPLATES[0]["DIRS"] = list(TEMPLATES[0].get("DIRS", [])) + [BASE_DIR / "fronten
 
 # WSGI application settings
 WSGI_APPLICATION = 'stratopipe.wsgi.application'
+ASGI_APPLICATION = 'stratopipe.asgi.application'
+
+# Redis backs both Channels and Celery. Without it, Channels stays in-process
+# and Celery tasks run inline, so the project still works on a bare checkout.
+REDIS_URL = os.getenv('REDIS_URL', '')
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {'hosts': [REDIS_URL]},
+        }
+    }
+    CELERY_BROKER_URL = REDIS_URL
+    CELERY_RESULT_BACKEND = REDIS_URL
+else:
+    CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
+    CELERY_TASK_ALWAYS_EAGER = True
 
 # Database configuration
 DATABASES = {
@@ -118,6 +151,10 @@ STATICFILES_DIRS = [
 
 # Define the directory where static files will be collected
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# User uploads
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

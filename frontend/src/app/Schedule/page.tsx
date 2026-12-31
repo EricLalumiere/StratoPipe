@@ -98,16 +98,12 @@ export default function Schedule() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
+          title="Production Schedule"
+          description="Manage your project timeline and crew scheduling"
         />
         
         <div className="flex-1 overflow-auto">
           <div className="p-8">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">Production Schedule</h1>
-              <p className="text-slate-600">Manage your project timeline and crew scheduling</p>
-            </div>
-            
             {/* Schedule Controls */}
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-4">

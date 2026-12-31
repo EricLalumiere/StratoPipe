@@ -190,9 +190,8 @@ export default function Clips() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Clips"
-          pageDescription="Manage and track all video clips for your project."
+          title="Clips"
+          description="Manage and track all video clips for your project."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

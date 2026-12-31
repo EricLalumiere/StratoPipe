@@ -170,9 +170,8 @@ export default function Storyboards() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Storyboards"
-          pageDescription="Manage visual storyboards and shot planning."
+          title="Storyboards"
+          description="Manage visual storyboards and shot planning."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

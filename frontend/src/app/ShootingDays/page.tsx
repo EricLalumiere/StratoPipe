@@ -100,16 +100,12 @@ export default function ShootingDays() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
+          title="Shooting Days"
+          description="Manage your production schedule and shooting locations"
         />
         
         <div className="flex-1 overflow-auto">
           <div className="p-8">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">Shooting Days</h1>
-              <p className="text-slate-600">Manage your production schedule and shooting locations</p>
-            </div>
-            
             {/* Controls */}
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-4">

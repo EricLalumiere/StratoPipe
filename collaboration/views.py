@@ -16,4 +16,4 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         # Set the comment's author as the current user
-        serializer.save(user=self.request.author)
+        serializer.save(author=self.request.user)

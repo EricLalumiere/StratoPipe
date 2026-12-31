@@ -16,7 +16,7 @@ class AssetModelTest(TestCase):
         self.project = Project.objects.create(owner=self.user, name='Test Project', description='Test')
         self.asset = Asset.objects.create(
             project=self.project,
-            uploaded_by=self.user,
+            owner=self.user,
             name='Test Asset',
             file=SimpleUploadedFile("file.txt", b"file_content"),
         )

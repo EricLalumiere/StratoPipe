@@ -166,9 +166,8 @@ export default function Scenes() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ProjectHeader 
           projectName={currentProject.name}
-          projectId={currentProjectId}
-          pageTitle="Scenes"
-          pageDescription="Manage and organize your project's scenes."
+          title="Scenes"
+          description="Manage and organize your project's scenes."
         />
 
         <main className="flex-1 overflow-y-auto p-8">

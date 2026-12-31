@@ -1,0 +1,10 @@
+.git
+.env
+.idea
+.venv
+venv
+**/__pycache__
+**/node_modules
+frontend/.next
+db.sqlite3
+media

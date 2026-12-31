@@ -8,6 +8,9 @@ class CollaborationConsumer(AsyncWebsocketConsumer):
     """ WebSocket consumer for real-time collaboration features. """
     async def connect(self):
         self.room_group_name = 'collaboration'
+        if not self.scope['user'].is_authenticated:
+            await self.close()
+            return
         # Join the collaboration group
         await self.channel_layer.group_add(
             self.room_group_name,
