@@ -52,12 +52,13 @@ class ProjectAPITests(APITestCase):
     def test_create_project_unauthenticated(self):
         """
         Ensure an unauthenticated user cannot create a project.
+        Session authentication answers 403 rather than 401.
         """
         url = '/api/projects/'
         data = {'name': 'Unauthorized Project'}
         response = self.client.post(url, data, format='json')
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_list_projects_shows_only_owned(self):
         """

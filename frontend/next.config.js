@@ -1,3 +1,6 @@
+// Where the Django backend runs; override with BACKEND_URL
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Completely disable source maps
@@ -151,23 +154,23 @@ const nextConfig = {
     return [
       {
         source: '/api/projects/:path*',
-        destination: 'http://localhost:8001/api/projects/:path*',
+        destination: `${BACKEND_URL}/api/projects/:path*`,
       },
       {
         source: '/api/assets/:path*',
-        destination: 'http://localhost:8001/api/assets/:path*',
+        destination: `${BACKEND_URL}/api/assets/:path*`,
       },
       {
         source: '/api/auth/:path*',
-        destination: 'http://localhost:8001/api/auth/:path*',
+        destination: `${BACKEND_URL}/api/auth/:path*`,
       },
       {
         source: '/api/collaboration/:path*',
-        destination: 'http://localhost:8001/api/collaboration/:path*',
+        destination: `${BACKEND_URL}/api/collaboration/:path*`,
       },
       {
         source: '/api/versions/:path*',
-        destination: 'http://localhost:8001/api/versions/:path*',
+        destination: `${BACKEND_URL}/api/versions/:path*`,
       },
     ];
   },

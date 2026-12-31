@@ -1,114 +1,85 @@
--------------------------------------------------------------
-                     StratoPipe Project
--------------------------------------------------------------
-Overview:
-  StratoPipe is an integrated animation asset processing and 
-  collaboration platform built using Django (with Django REST,
-  Channels, and Celery) on the backend and React on the frontend.
-  This proof of concept (PoC) focuses on implementing core 
-  functionalities to demonstrate the platform's potential.
-  
-  This early-stage implementation demonstrates:
-    - A Django backend with user authentication, project management,
-      asset processing (including simulated rendering, thumbnail
-      generation, and AI analysis).
-    - Asynchronous background task processing via Celery (with a 
-      simulated Redis broker).
-    - Real-time collaboration capabilities using Django Channels and
-      WebSocket-based notifications.
-    - A modular React frontend for listing assets, displaying detailed
-      asset views, and receiving live notifications.
+# StratoPipe
 
-Current Features:
-  1. User Management:
-     - Custom user model (extends Django’s AbstractUser) with profile
-       features.
-     - REST API endpoints for user profile management.
+A proof of concept for an animation and virtual production pipeline: projects, versioned assets, comments and live updates, with a Django backend and a Next.js frontend.
 
-  2. Project & Asset Management:
-     - Projects can be created and managed via REST endpoints.
-     - Assets include fields for uploaded files, thumbnails, rendering
-       results, AI analysis data, and a processing status.
-     - Assets trigger background tasks for:
-         * Rendering simulation (with status updates).
-         * Thumbnail generation.
-         * AI processing simulation.
+![Architecture diagram](Architecture_Diagram.png)
 
-  3. Real-time Collaboration:
-     - WebSocket connection (via Channels) for collaborative
-       notifications and message broadcasting.
-     - A basic Comment model for collaborative asset discussion.
+The full design is in [StratoPipe_DesignDocument.pdf](StratoPipe_DesignDocument.pdf). This repository implements part of it; see [Status](#status).
 
-  4. Frontend:
-     - A React-based frontend listing assets with thumbnail previews.
-     - A modal detail view to display asset details, render results,
-       and AI analysis.
-     - A notifications component listening to WebSocket messages.
+## Stack
 
-Getting Started:
-  ----------------
-  1. Python Environment Setup:
-     - Create and activate a virtual environment:
-         $ python -m venv venv
-         (On Windows: venv\Scripts\activate)
-         (On macOS/Linux: source venv/bin/activate)
-     - Install dependencies:
-         $ pip install django djangorestframework channels celery 
-           django-celery-results redis
+- **Backend:** Django, Django REST Framework, Channels (WebSockets), Celery
+- **Frontend:** Next.js 15, React 18, TypeScript, Tailwind CSS
+- **Services:** SQLite for development, Redis for the message broker and channel layer
 
-  2. Django Backend Setup:
-     - Run migrations:
-         $ python manage.py migrate
-     - (Optional) Create a superuser for admin access:
-         $ python manage.py createsuperuser
-     - Start the Django development server:
-         $ python manage.py runserver
-     - Launch the Celery worker in another terminal (with virtual env activated):
-         $ celery -A stratopipe worker --loglevel=info
+## Quick start
 
-  3. Frontend Setup:
-     - Navigate to the "frontend" folder:
-         $ cd frontend
-     - Install Node dependencies:
-         $ npm install
-     - Start the React development server:
-         $ npm start
-     - (Optional) To build for production:
-         $ npm run build
+### With Docker
 
-Integration & Testing:
-  ----------------------
-  - Access the Django app at: 
-      http://localhost:8000
-  - The admin interface is available at:
-      http://localhost:8000/admin
-  - The React frontend runs (by default) on:
-      http://localhost:3000
-  - API Endpoints:
-      * Authentication: http://localhost:8000/api/auth/
-      * Projects:       http://localhost:8000/api/projects/
-      * Assets:         http://localhost:8000/api/assets/
-      * Collaboration:  http://localhost:8000/api/collaboration/
+```bash
+docker compose up --build
+```
 
-Troubleshooting:
-  ----------------
-  - Ensure Redis (or your selected broker) is running for Celery tasks.
-  - Check your virtual environment is activated when running Django and Celery.
-  - Review browser console or server logs for errors; adjust CORS or proxy settings 
-    if React cannot reach the backend.
-  - For WebSocket issues, verify the URL in the frontend (NotificationHandler.js) matches 
-    your backend configuration.
+This starts Django, a Celery worker, Redis and the frontend.
 
-Next Steps:
-  ----------
-  - Replace simulated processing logic in tasks with production-grade code.
-  - Refine error-handling and logging across asynchronous processes.
-  - Enhance security and performance configurations for production deployment.
-  - Implement further collaborative features and real-time interactivity.
-  - Expand unit and integration tests.
+### Without Docker
 
-This README documents the current integration stage of StratoPipe,
-and we welcome feedback and planned improvements as development evolves!
+Backend (Python 3.13):
 
--------------------------------------------------------------
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # Windows: copy .env.example .env
+python manage.py migrate
+python manage.py runserver
+```
 
+Frontend (Node 22), in a second terminal:
+
+```bash
+cd frontend
+npm ci
+npx next dev
+```
+
+Redis is optional. Without `REDIS_URL`, live messages stay within one process and Celery tasks run inline. With it set, start a worker too: `celery -A stratopipe worker -l info`.
+
+### Where things are
+
+| What | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Admin (create a user with `python manage.py createsuperuser`) | http://localhost:8000/admin/ |
+| Auth, projects, assets, comments, versions | `/api/auth/`, `/api/projects/`, `/api/assets/`, `/api/collaboration/`, `/api/versions/` |
+| Live channel (login required) | `ws://localhost:8000/ws/collaboration/` |
+
+## Tests
+
+```bash
+python manage.py test
+```
+
+See [testing_instructions.md](testing_instructions.md) for manual checks.
+
+## Status
+
+**Working**
+
+- Registration, session login and password reset
+- Project API, scoped to the owner
+- Asset upload with version history and review statuses
+- Comment API, and a WebSocket channel that broadcasts to logged-in users
+
+**Placeholder**
+
+- The frontend screens show sample data and are not connected to the API yet.
+- API calls through the frontend's proxy (`localhost:3000/api/...`) currently loop on trailing-slash redirects. This needs fixing before the screens can use it.
+- The Celery tasks (`render_asset`, `generate_thumbnail`, `process_asset_ai`) simulate work, and uploading an asset does not trigger them.
+- Twelve older frontend files are not used by any page and do not compile. They are listed under `exclude` in `frontend/tsconfig.json`.
+
+**Next**
+
+1. Generate real thumbnails on upload and push their status over the WebSocket.
+2. Connect the asset and project screens to the API.
+3. Add OpenUSD assets, cloud storage and render farm integration.

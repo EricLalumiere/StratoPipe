@@ -1,0 +1,43 @@
+# Local development stack: docker compose up --build
+x-backend: &backend
+  build: .
+  environment:
+    DJANGO_DEBUG: "true"
+    REDIS_URL: redis://redis:6379/0
+    ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  volumes:
+    - .:/app
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    <<: *backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: celery -A stratopipe worker -l info
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
